@@ -69,6 +69,10 @@ const provider = new HocuspocusProvider({
 });
 ```
 
+## Conditional version restores
+
+The live document's Hocuspocus connection accepts conditional restore requests from authenticated writers. The server compares the proposed Yjs snapshot, including deletions, with the live document before applying the update. A competing request from the same starting state receives a conflict and can retry after syncing. Run one authoritative server per document or implement the same atomic operation in shared storage across server instances.
+
 ## Document names and the version sibling
 
 A document name is a storage key on both surfaces, so one contract in

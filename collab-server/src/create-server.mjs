@@ -5,6 +5,7 @@ import { Server } from '@hocuspocus/server';
 import { SQLite, upsertQuery } from '@hocuspocus/extension-sqlite';
 import * as Y from 'yjs';
 import { documentNameError } from './document-name.mjs';
+import { handleRestore } from './restore.mjs';
 import { createThreadGarbageCollector } from './thread-gc.mjs';
 import { createWebhookNotifier } from './webhook.mjs';
 
@@ -238,6 +239,7 @@ export function createCollabServer({
     // shutdown together.
     stopOnSignals: false,
     websocketOptions: { maxPayload: maxPayloadBytes },
+    onStateless: handleRestore,
 
     // Runs once per connecting client, before any document data flows.
     // Throwing rejects the connection and the client's provider fires
