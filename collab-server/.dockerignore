@@ -11,6 +11,8 @@
 !src/create-server.mjs
 !src/document-name.mjs
 !src/rest.mjs
+!src/restore.mjs
+!src/schema-revision.mjs
 !src/secret-setting.mjs
 !src/thread-gc.mjs
 !src/webhook.mjs

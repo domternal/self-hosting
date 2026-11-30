@@ -4,6 +4,7 @@
 import { accessSync, constants, existsSync, statSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { createCollabServer } from './src/create-server.mjs';
+import { parseSchemaRevision } from './src/schema-revision.mjs';
 import { createRestServer } from './src/rest.mjs';
 import { readSecretSetting } from './src/secret-setting.mjs';
 
@@ -266,6 +267,11 @@ const maxPayloadBytes = positiveByteLimit(
   DEFAULT_WS_MAX_PAYLOAD_BYTES,
   'WS_MAX_PAYLOAD_BYTES'
 );
+const minimumSchemaRevision = parseSchemaRevision(process.env.COLLAB_MIN_SCHEMA_REVISION || '0');
+if (minimumSchemaRevision === undefined) {
+  console.error('COLLAB_MIN_SCHEMA_REVISION must be a decimal integer from 0 to 2147483647.');
+  process.exit(1);
+}
 
 /**
  * The single per-document policy for both websocket and REST access. Replace
@@ -335,6 +341,7 @@ const server = createCollabServer({
   webhook,
   authorizeDocument,
   maxPayloadBytes,
+  minimumSchemaRevision,
 });
 server.httpServer.on('error', (error) => {
   console.error(`[collab] Could not listen on ${host}:${String(port)}: ${listenErrorText(error)}`);
