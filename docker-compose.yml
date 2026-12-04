@@ -48,6 +48,7 @@ services:
     environment:
       COLLAB_TOKENS_FILE: /run/secrets/collab_tokens
       COLLAB_READONLY_TOKENS_FILE: /run/secrets/collab_readonly_tokens
+      COLLAB_MIN_SCHEMA_REVISION: ${COLLAB_MIN_SCHEMA_REVISION:-0}
       # Container-internal wide bind; published on the host ports above.
       HOST: 0.0.0.0
       SQLITE_PATH: /data/collab.sqlite

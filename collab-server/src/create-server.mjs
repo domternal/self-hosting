@@ -1,10 +1,12 @@
 // Reusable server factory. All configuration comes in as options (no
 // process.env in here), so the same module can back the local entrypoint,
 // tests, or a managed multi-tenant deployment.
-import { Server } from '@hocuspocus/server';
+import { OutgoingMessage, Server } from '@hocuspocus/server';
 import { SQLite, upsertQuery } from '@hocuspocus/extension-sqlite';
 import * as Y from 'yjs';
 import { documentNameError } from './document-name.mjs';
+import { handleRestore } from './restore.mjs';
+import { clientSchemaRevision, schemaRevisionPolicy } from './schema-revision.mjs';
 import { createThreadGarbageCollector } from './thread-gc.mjs';
 import { createWebhookNotifier } from './webhook.mjs';
 
@@ -67,6 +69,8 @@ function isVersionSibling(documentName) {
  * @param {(request: { token: string, documentName: string, mode: 'read' | 'write', surface: 'websocket' }) => boolean | Promise<boolean>} options.authorizeDocument
  *   Shared per-document policy; only literal true authorizes.
  * @param {number} [options.maxPayloadBytes] Maximum websocket frame size.
+ * @param {number | ((documentName: string) => number)} [options.minimumSchemaRevision]
+ *   Lowest editor schema allowed to write this document. Zero accepts legacy clients.
  * @param {((fragment: Y.XmlFragment, documentName: string) => void) | null} [options.seed]
  *   Fills brand-new documents; pass null to disable seeding.
  */
@@ -81,6 +85,7 @@ export function createCollabServer({
   seed = seedWelcome,
   authorizeDocument,
   maxPayloadBytes = DEFAULT_MAX_PAYLOAD_BYTES,
+  minimumSchemaRevision = 0,
 }) {
   validateTokenSet(tokens, 'tokens');
   validateTokenSet(readOnlyTokens, 'readOnlyTokens');
@@ -98,6 +103,25 @@ export function createCollabServer({
   }
   const notify = webhook ? createWebhookNotifier({ ...webhook, quiet }) : null;
   const collectThreadGarbage = createThreadGarbageCollector();
+  const requiredRevision = schemaRevisionPolicy(minimumSchemaRevision);
+  const lastMinimum = new WeakMap();
+
+  function applyScope(connection, minimum) {
+    if (connection.readOnly || (connection.context.schemaRevision ?? 0) >= minimum) return;
+    connection.readOnly = true;
+    connection.context.readOnly = true;
+    connection.send(new OutgoingMessage(connection.messageAddress).writeAuthenticated(true).toUint8Array());
+  }
+
+  function checkConnections(document, connection) {
+    const minimum = requiredRevision(document.name);
+    if (typeof minimumSchemaRevision === 'function' && lastMinimum.get(document) !== minimum) {
+      lastMinimum.set(document, minimum);
+      for (const peer of document.getConnections()) applyScope(peer, minimum);
+    } else {
+      applyScope(connection, minimum);
+    }
+  }
 
   // Yjs updates applied to each live document since its last real store.
   // Closing a direct connection forces an IMMEDIATE store cycle that
@@ -229,7 +253,7 @@ export function createCollabServer({
     return true;
   }
 
-  return new Server({
+  const server = new Server({
     port,
     address: host,
     quiet,
@@ -238,6 +262,10 @@ export function createCollabServer({
     // shutdown together.
     stopOnSignals: false,
     websocketOptions: { maxPayload: maxPayloadBytes },
+    async onStateless(message) {
+      checkConnections(message.document, message.connection);
+      await handleRestore(message);
+    },
 
     // Runs once per connecting client, before any document data flows.
     // Throwing rejects the connection and the client's provider fires
@@ -245,23 +273,16 @@ export function createCollabServer({
     // verify a JWT, hit your session table, and authorize `documentName`
     // (with tenant-scoped names such as "tenant-a/report-42" that is a
     // prefix comparison against the token's tenant).
-    async onAuthenticate({ token, documentName, connectionConfig }) {
+    async onAuthenticate({ token, documentName, connectionConfig, requestParameters }) {
       const invalidName = documentNameError(documentName);
       if (invalidName !== null) throw new Error(invalidName);
-      let readOnly = false;
-      if (readOnlyTokens.has(token)) {
-        // Server-enforced viewer role. `editable: false` on the client is a
-        // courtesy for the UI; THIS line is the enforcement for the
-        // DOCUMENT: Hocuspocus drops sync writes from a read-only
-        // connection, so a tampered client cannot change content. Awareness
-        // (presence, cursors) is NOT gated by it, deliberately here, since
-        // viewers should appear in presence; a hostile viewer could abuse
-        // that channel, which the client presence UI caps and sanitizes.
-        connectionConfig.readOnly = true;
-        readOnly = true;
-      } else if (!tokens.has(token)) {
+      if (!readOnlyTokens.has(token) && !tokens.has(token)) {
         throw new Error(`Invalid authentication token for "${documentName}"`);
       }
+      const schemaRevision = clientSchemaRevision(requestParameters);
+      const readOnly = connectionConfig.readOnly === true || readOnlyTokens.has(token) || schemaRevision < requiredRevision(documentName);
+      // Hocuspocus enforces the scope on document updates and still syncs presence for readers.
+      if (readOnly) connectionConfig.readOnly = true;
       const authorized = await authorizeDocument({
         token,
         documentName,
@@ -272,7 +293,7 @@ export function createCollabServer({
         throw new Error(`Not authorized for document "${documentName}"`);
       }
       // Never retain the raw bearer token in long-lived hook context.
-      return { readOnly };
+      return schemaRevision ? { readOnly, schemaRevision } : { readOnly };
     },
 
     // A document load is shared by every connection with the same name. If a
@@ -282,7 +303,8 @@ export function createCollabServer({
     // boundary as well. Hocuspocus's update listener is already attached here,
     // so the staged seed must be committed before it reaches the live document
     // and can be broadcast to the viewer.
-    async beforeSync({ document, documentName, context }) {
+    async beforeSync({ document, documentName, context, connection }) {
+      checkConnections(document, connection);
       if (context?.readOnly === true || isVersionSibling(documentName)) return;
       seedWritableDocument(document, documentName, context);
     },
@@ -311,7 +333,7 @@ export function createCollabServer({
       // name and have the store cycle below write a row for it. If a writer
       // joins the shared live document, beforeSync claims and seeds it during
       // that writer's first sync; a viewer-only visit stays empty and unowned.
-      if (context?.readOnly === true) {
+      if (context?.readOnly === true || (context?.schemaRevision ?? 0) < requiredRevision(documentName)) {
         return document;
       }
       // Sibling documents that carry version snapshots hold no prose; welcome
@@ -401,6 +423,8 @@ export function createCollabServer({
 
     extensions: [persistence],
   });
+  // The REST writer consults exactly the same deployment policy as the websocket.
+  return Object.assign(server, { acceptsSchemaRevision: (name, revision) => revision >= requiredRevision(name) });
 }
 
 /**

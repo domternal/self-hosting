@@ -19,6 +19,7 @@ import { createServer } from 'node:http';
 import { yDocToProsemirrorJSON } from 'y-prosemirror';
 import * as Y from 'yjs';
 import { META_MAP } from './create-server.mjs';
+import { clientSchemaRevision } from './schema-revision.mjs';
 import { documentNameError } from './document-name.mjs';
 
 const COLLAB_FIELD = 'default';
@@ -205,12 +206,11 @@ export function createRestServer({
   /**
    * @param {string} name
    * @param {(doc: import('yjs').Doc) => unknown} read
-   * @param {boolean} [mutates] Writers persist; readers must not. Closing a
-   *   direct connection always runs the store hooks, so without this flag a
-   *   GET of an unknown name would create and persist an empty document.
+   * @param {() => boolean} [mayWrite] Recheck the schema inside the transaction
+   *   after the asynchronous document load. Only an admitted write may persist an empty document.
    */
-  async function withDocument(name, read, mutates = false) {
-    if (!mutates) {
+  async function withDocument(name, read, mayWrite) {
+    if (!mayWrite) {
       // A document that is open RIGHT NOW is read in place. A direct
       // connection would do more than read: closing it forces an immediate
       // store cycle that replaces the debounced store the editors' own
@@ -221,13 +221,13 @@ export function createRestServer({
       const live = collabServer.hocuspocus.documents.get(name);
       if (live) return read(live);
     }
-    const connection = await collabServer.hocuspocus.openDirectConnection(name, {
-      rest: true,
-      restRead: !mutates,
-    });
+    const context = { rest: true, restRead: true };
+    const connection = await collabServer.hocuspocus.openDirectConnection(name, context);
     try {
       let result;
       await connection.transact((document) => {
+        if (mayWrite && !mayWrite()) return;
+        context.restRead = !mayWrite;
         result = read(document);
       });
       return result;
@@ -409,6 +409,10 @@ export function createRestServer({
             json(res, 403, { error: 'Read-only token' });
             return;
           }
+          const revision = clientSchemaRevision(url.searchParams);
+          const mayWrite = () => collabServer?.acceptsSchemaRevision?.(name, revision) ?? true;
+          const incompatible = () => json(res, 409, { error: 'A newer editor schema is required to update this document' });
+          if (!mayWrite()) return incompatible();
           // Malformed input is the CALLER's error, so it must not fall
           // through to the 500 handler: that would answer a bad request with
           // a server error and leak the parser's internals in the body.
@@ -440,7 +444,7 @@ export function createRestServer({
             json(res, 400, { error: 'Body is not a decodable Yjs update' });
             return;
           }
-          await withDocument(
+          const applied = await withDocument(
             name,
             (document) => {
               // No custom origin: this runs inside connection.transact, whose
@@ -458,9 +462,11 @@ export function createRestServer({
               // announce a change that did not happen.
               const meta = document.getMap(META_MAP);
               if (meta.get('seeded') !== true) meta.set('seeded', true);
+              return true;
             },
-            true
+            mayWrite
           );
+          if (!applied) return incompatible();
           json(res, 200, { name, applied: true });
           return;
         }

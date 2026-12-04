@@ -11,11 +11,13 @@ export async function waitFor(description, condition) {
 }
 
 /** A protocol client that can retain its Y.Doc across an abrupt server stop. */
-export async function connect({ port, documentName, token, document = new Y.Doc() }) {
+export async function connect({ port, documentName, token, document = new Y.Doc(), parameters }) {
   document.name = documentName;
-  const socket = new WebSocket(`ws://127.0.0.1:${port}`);
+  const url = new URL(`ws://127.0.0.1:${port}`);
+  url.search = new URLSearchParams(parameters).toString();
+  const socket = new WebSocket(url);
   socket.binaryType = 'arraybuffer';
-  const status = { synced: false, closed: false, error: null };
+  const status = { synced: false, closed: false, error: null, scope: null, rejectedUpdates: 0, stateless: [] };
   let chain = Promise.resolve();
 
   const authenticate = () => {
@@ -39,6 +41,7 @@ export async function connect({ port, documentName, token, document = new Y.Doc(
         const authType = probe.readVarUint();
         if (authType === 0) authenticate();
         else if (authType === 1) throw new Error(probe.readVarString());
+        else if (authType === 2) status.scope = probe.readVarString();
         return;
       }
       if (type === MessageType.CLOSE) {
@@ -46,7 +49,13 @@ export async function connect({ port, documentName, token, document = new Y.Doc(
         return;
       }
       if (type === MessageType.SyncStatus) {
-        status.synced ||= probe.readVarUint() === 1;
+        const accepted = probe.readVarUint() === 1;
+        status.synced ||= accepted;
+        if (!accepted) status.rejectedUpdates++;
+        return;
+      }
+      if (type === MessageType.Stateless) {
+        status.stateless.push(probe.readVarString());
         return;
       }
       if (type !== MessageType.Sync && type !== MessageType.SyncReply) return;
@@ -72,6 +81,9 @@ export async function connect({ port, documentName, token, document = new Y.Doc(
     sendUpdate(update) {
       socket.send(new OutgoingMessage(documentName).createSyncMessage()
         .writeUpdate(update).toUint8Array());
+    },
+    sendStateless(text) {
+      socket.send(new OutgoingMessage(documentName).writeStateless(text).toUint8Array());
     },
     async synced() {
       await waitFor('client sync', () => status.synced || status.error || status.closed);

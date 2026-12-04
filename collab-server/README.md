@@ -69,6 +69,18 @@ const provider = new HocuspocusProvider({
 });
 ```
 
+## Rolling schema upgrades
+
+Give each compatible editor configuration an application-owned integer revision. For example, an editor that preserves custom list labels can open `wss://collab.example.com/?schemaRevision=2`. Old clients without a revision use `0`. The client still needs its usual token and document permission.
+
+Deploy the server check first. Before writers save content that needs revision 2, set `COLLAB_MIN_SCHEMA_REVISION=2` and restart the service. Readers continue to receive changes and presence. Older writers receive Hocuspocus's `readonly` scope. Their queued sync updates and version restores cannot change the shared document. An HTTP writer sends its revision on `POST /documents/{name}/update?schemaRevision=2`; a stale write returns HTTP 409. The default minimum is 0.
+
+For a gradual rollout, pass `minimumSchemaRevision: name => requiredRevisionFor(name)` to `createCollabServer`. Read the current minimum synchronously from application-owned state and store it durably for each document, including its version-history sibling when relevant. The server rechecks already connected writers before document sync and restore. Keep the minimum on every server while content depends on it. Allocate a separate offline cache per schema revision, or migrate pending edits before a newer build uploads them.
+
+## Conditional version restores
+
+The live document's Hocuspocus connection accepts conditional restore requests from authenticated writers. The server compares the proposed Yjs snapshot, including deletions, with the live document before applying the update. A competing request from the same starting state receives a conflict and can retry after syncing. Run one authoritative server per document or implement the same atomic operation in shared storage across server instances.
+
 ## Document names and the version sibling
 
 A document name is a storage key on both surfaces, so one contract in
