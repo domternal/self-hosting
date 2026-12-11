@@ -1,6 +1,8 @@
 # Domternal self-hosting
 
-Reference backends for [Domternal Pro](https://domternal.dev/pro/): the parts that run on **your** infrastructure. Domternal does not provide a hosted instance of these reference services for your Application. In a deployment of this source, documents and comments live where you deploy them, and AI prompts go from your backend straight to the provider you choose, under your own contract (or to a local model, and then nothing leaves at all). Traffic reaches only the endpoints your host explicitly configures. The separate Domternal-operated website demo is governed by the published [Privacy Policy](https://domternal.dev/privacy/). These are the two services that make customer-controlled hosting work, ready to copy and adapt.
+These reference backends for [Domternal Pro](https://domternal.dev/pro/) run on **your** infrastructure. The collaboration server stores documents and comments where you deploy it. The AI proxy sends prompts to the provider endpoint you configure. If the proxy and model both run inside your infrastructure, AI prompts stay there. If you enable collaboration webhooks, the server sends event metadata, including the document name, to your chosen webhook endpoint.
+
+Domternal does not host these services for your application. The separate Domternal-operated website demo is governed by the [Privacy Policy](https://domternal.dev/privacy/).
 
 | Directory | What it is | You need it for |
 | --- | --- | --- |
@@ -209,8 +211,9 @@ server needs, reads, stores or validates a Domternal Pro license key.
 The nine Pro editor packages used by your application are proprietary. From
 Pro 1.9.0, they need no license key, and production use is free for organizations
 with fewer than 100 people. Affiliated companies count together. Organizations
-with 100 or more people may evaluate Pro for free and need a Team or Enterprise
-subscription for production outside the periods allowed by the [License Agreement](https://domternal.dev/license/).
+with 100 or more people may evaluate Pro for free. Production use requires Team
+or Enterprise unless a transition period, grace period or written exception applies
+under the [License Agreement](https://domternal.dev/license/).
 An existing small organization that reaches 100 generally has a 90-day transition.
 An organization already at 100 or more when it first uses Pro needs a subscription
 before production use unless it has a written exception. Organizations assess
