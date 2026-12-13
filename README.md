@@ -215,9 +215,10 @@ with 50 or more people may evaluate Pro for free. Production use requires Team
 or Enterprise unless a transition period, grace period or written exception applies
 under the [License Agreement](https://domternal.dev/license/). Earlier releases
 keep the terms they shipped with. Future major versions may have different terms.
-An existing small organization that reaches 50 generally has a 90-day transition.
-An organization already at 50 or more when it first uses Pro needs a subscription
-before production use unless it has a written exception. Organizations assess
+An eligible organization that reaches 50 while using Pro under License 2.0
+has a 90-day transition. An organization already at 50 or more
+when it first uses Pro under License 2.0 gets no transition, even if it
+used an earlier release under License 1.0. Organizations assess
 their eligibility themselves. Free use without a paid Order requires no
 registration, routine reports or 24-month headcount history. Domternal may ask
 for a short confirmation if it has concrete grounds to suspect unlicensed
