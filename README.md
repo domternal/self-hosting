@@ -208,14 +208,15 @@ as is: they are a starting point you may copy and adapt under that license, not
 a managed product. Neither server installs a Domternal Pro package, and neither
 server needs, reads, stores or validates a Domternal Pro license key.
 
-The nine Pro editor packages used by your application are proprietary. From
-Pro 1.9.0, they need no license key, and production use is free for organizations
-with fewer than 100 people. Affiliated companies count together. Organizations
-with 100 or more people may evaluate Pro for free. Production use requires Team
+The nine Pro editor packages used by your application are proprietary.
+Pro 1.x from 1.9.0 needs no license key. Production use is free for organizations
+with fewer than 50 people. Affiliated companies count together. Organizations
+with 50 or more people may evaluate Pro for free. Production use requires Team
 or Enterprise unless a transition period, grace period or written exception applies
-under the [License Agreement](https://domternal.dev/license/).
-An existing small organization that reaches 100 generally has a 90-day transition.
-An organization already at 100 or more when it first uses Pro needs a subscription
+under the [License Agreement](https://domternal.dev/license/). Earlier releases
+keep the terms they shipped with. Future major versions may have different terms.
+An existing small organization that reaches 50 generally has a 90-day transition.
+An organization already at 50 or more when it first uses Pro needs a subscription
 before production use unless it has a written exception. Organizations assess
 their eligibility themselves. Free use without a paid Order requires no
 registration, routine reports or 24-month headcount history. Domternal may ask
@@ -227,3 +228,6 @@ See [SUPPORT.md](./SUPPORT.md)
 for help and defect reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) before
 proposing a change, and [SECURITY.md](./SECURITY.md) for private vulnerability
 reporting.
+
+For paid help connecting the reference servers to your authentication and
+storage, [discuss an integration](https://domternal.dev/services/?need=integration#enquiry).
