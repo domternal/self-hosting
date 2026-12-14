@@ -225,9 +225,12 @@ requires at least 180 consecutive days below both limits immediately before
 crossing again. An organization already at or above either limit when it
 first uses Pro under License 2.0 gets no transition, even if it used an
 earlier release under License 1.0. First use includes evaluation of any
-Pro package under License 2.0. Upgrades never reset that date. Assess
-revenue in euros even for USD orders. See Section 1 for the treatment
-of new businesses, currency conversion and group changes.
+Pro package under License 2.0. Upgrades never reset that date.
+
+Assess revenue in euros even for USD orders. See [Section 1](https://domternal.dev/license/#1-definitions)
+for new businesses and currency conversion. If a change of control or
+business transfer triggers a crossing, an earlier transition can limit
+the time available under [Section 3(d)](https://domternal.dev/license/#section-3-d).
 
 Organizations assess their own eligibility. Free use without a paid Order
 requires no registration, routine reports, financial statements or 24-month
