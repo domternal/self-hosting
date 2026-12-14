@@ -223,14 +223,23 @@ License 2.0, free production continues through the 90th day after crossing.
 Reaching the other limit does not restart the transition. A new transition
 requires at least 180 consecutive days below both limits immediately before
 crossing again. An organization already at or above either limit when it
-first uses Pro under License 2.0 gets no transition, even if it used an
+first uses Pro under License 2.0 gets no initial transition, even if it used an
 earlier release under License 1.0. First use includes evaluation of any
 Pro package under License 2.0. Upgrades never reset that date.
 
-Assess revenue in euros even for USD orders. See [Section 1](https://domternal.dev/license/#1-definitions)
-for new businesses and currency conversion. If a change of control or
-business transfer triggers a crossing, an earlier transition can limit
-the time available under [Section 3(d)](https://domternal.dev/license/#section-3-d).
+Assess revenue in euros even for USD orders. For business transfers,
+[Section 1](https://domternal.dev/license/#1-definitions) explains which
+pre-transfer sales to exclude and how to convert predecessor revenue.
+It also covers new businesses.
+
+If a change of control or business transfer triggers a crossing, an earlier
+transition can limit the time available under
+[Section 3(d)](https://domternal.dev/license/#section-3-d).
+Once a Section 16(b) assignment takes effect, a successor already Large on
+first use may continue the same covered production use only for the
+predecessor’s remaining transition, including any valid extension for a
+timely request. Earlier Section 3(d) deadlines still apply. The assignment
+neither restarts the period nor covers unrelated use.
 
 Organizations assess their own eligibility. Free use without a paid Order
 requires no registration, routine reports, financial statements or 24-month
