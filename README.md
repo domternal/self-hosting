@@ -209,22 +209,32 @@ a managed product. Neither server installs a Domternal Pro package, and neither
 server needs, reads, stores or validates a Domternal Pro license key.
 
 The nine Pro editor packages used by your application are proprietary.
-Pro 1.x from 1.9.0 needs no license key. Production use is free for organizations
-with fewer than 50 people. Affiliated companies count together. Organizations
-with 50 or more people may evaluate Pro for free. Production use requires Team
-or Enterprise unless a transition period, grace period or written exception applies
-under the [License Agreement](https://domternal.dev/license/). Earlier releases
-keep the terms they shipped with. Future major versions may have different terms.
-An eligible organization that reaches 50 while using Pro under License 2.0
-has a 90-day transition. An organization already at 50 or more
-when it first uses Pro under License 2.0 gets no transition, even if it
-used an earlier release under License 1.0. Organizations assess
-their eligibility themselves. Free use without a paid Order requires no
-registration, routine reports or 24-month headcount history. Domternal may ask
-for a short confirmation if it has concrete grounds to suspect unlicensed
-production use.
+Pro 1.x from 1.9.0 needs no license key. Under the [Domternal Pro License
+Agreement](https://domternal.dev/license/), production use is free for organizations
+with fewer than 50 people and under €1 million in annual revenue. Count
+the organization and its affiliates together for both limits. Evaluation
+is free for everyone. At or above either limit, production requires Team
+or Enterprise unless a transition period, grace period or written exception
+applies. Earlier releases keep the terms they shipped with. Future major
+versions may have different terms.
+
+If an eligible organization reaches either limit while using Pro under
+License 2.0, free production continues through the 90th day after crossing.
+Reaching the other limit does not restart the transition. A new transition
+requires at least 180 consecutive days below both limits immediately before
+crossing again. An organization already at or above either limit when it
+first uses Pro under License 2.0 gets no transition, even if it used an
+earlier release under License 1.0. First use includes evaluation of any
+Pro package under License 2.0. Upgrades never reset that date. Assess
+revenue in euros even for USD orders. See Section 1 for the treatment
+of new businesses, currency conversion and group changes.
+
+Organizations assess their own eligibility. Free use without a paid Order
+requires no registration, routine reports, financial statements or 24-month
+headcount history. Domternal may ask for a short confirmation if it has
+concrete grounds to suspect unlicensed production use.
 [Installation and licensing](https://domternal.dev/v1/pro/licensing/) explains
-who counts and how to set up the packages in the browser and on a server.
+eligibility and how to set up the packages in the browser and on a server.
 See [SUPPORT.md](./SUPPORT.md)
 for help and defect reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) before
 proposing a change, and [SECURITY.md](./SECURITY.md) for private vulnerability
