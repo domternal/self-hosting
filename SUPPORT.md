@@ -34,4 +34,6 @@ Do not report a vulnerability through a public issue. Follow
 The MIT-licensed reference services are a starting point that deployment owners
 operate, secure and adapt for their own infrastructure. Domternal Pro support
 plans cover the editor packages, not custom infrastructure, reverse proxies,
-identity systems, databases or forks of this template.
+identity systems, databases or forks of this template. For paid help, discuss
+[custom development](https://domternal.dev/services/?need=custom#enquiry) or
+[ongoing maintenance](https://domternal.dev/services/?need=maintenance#enquiry).

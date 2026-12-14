@@ -1,6 +1,8 @@
 # Domternal self-hosting
 
-Reference backends for [Domternal Pro](https://domternal.dev/pro/): the parts that run on **your** infrastructure. Domternal does not provide a hosted instance of these reference services for your Application. In a deployment of this source, documents and comments live where you deploy them, and AI prompts go from your backend straight to the provider you choose, under your own contract (or to a local model, and then nothing leaves at all). Traffic reaches only the endpoints your host explicitly configures. The separate Domternal-operated website demo is governed by the published [Privacy Policy](https://domternal.dev/privacy/). These are the two services that make customer-controlled hosting work, ready to copy and adapt.
+These reference backends for [Domternal Pro](https://domternal.dev/pro/) run on **your** infrastructure. The collaboration server stores documents and comments where you deploy it. The AI proxy sends prompts to the provider endpoint you configure. If the proxy and model both run inside your infrastructure, AI prompts stay there. If you enable collaboration webhooks, the server sends event metadata, including the document name, to your chosen webhook endpoint.
+
+Domternal does not host these services for your application. The separate Domternal-operated website demo is governed by the [Privacy Policy](https://domternal.dev/privacy/).
 
 | Directory | What it is | You need it for |
 | --- | --- | --- |
@@ -204,11 +206,51 @@ budget.
 This repository and both server implementations are MIT licensed and provided
 as is: they are a starting point you may copy and adapt under that license, not
 a managed product. Neither server installs a Domternal Pro package, and neither
-server needs, reads, stores or validates a Domternal Pro license key. Commercial
-activation belongs only to the separate Domternal Pro editor packages in the
-application that imports them, including guarded headless use.
-[Installation and licensing](https://domternal.dev/v1/pro/licensing/) covers
-browser and headless initialization and how offline validation works. See [SUPPORT.md](./SUPPORT.md)
+server needs, reads, stores or validates a Domternal Pro license key.
+
+The nine Pro editor packages used by your application are proprietary.
+Pro 1.x from 1.9.0 needs no license key. Under the [Domternal Pro License
+Agreement](https://domternal.dev/license/), production use is free for organizations
+with fewer than 50 people and under €1 million in annual revenue. Count
+the organization and its affiliates together for both limits. Evaluation
+is free for everyone. At or above either limit, production requires Team
+or Enterprise unless a transition period, grace period or written exception
+applies. Earlier releases keep the terms they shipped with. Future major
+versions may have different terms.
+
+If an eligible organization reaches either limit while using Pro under
+License 2.0, free production continues through the 90th day after crossing.
+Reaching the other limit does not restart the transition. A new transition
+requires at least 180 consecutive days below both limits immediately before
+crossing again. An organization already at or above either limit when it
+first uses Pro under License 2.0 gets no initial transition, even if it used an
+earlier release under License 1.0. First use includes evaluation of any
+Pro package under License 2.0. Upgrades never reset that date.
+
+Assess revenue in euros even for USD orders. For business transfers,
+[Section 1](https://domternal.dev/license/#1-definitions) explains which
+pre-transfer sales to exclude and how to convert predecessor revenue.
+It also covers new businesses.
+
+If a change of control or business transfer triggers a crossing, an earlier
+transition can limit the time available under
+[Section 3(d)](https://domternal.dev/license/#section-3-d).
+Once a Section 16(b) assignment takes effect, a successor already Large on
+first use may continue the same covered production use only for the
+predecessor’s remaining transition, including any valid extension for a
+timely request. Earlier Section 3(d) deadlines still apply. The assignment
+neither restarts the period nor covers unrelated use.
+
+Organizations assess their own eligibility. Free use without a paid Order
+requires no registration, routine reports, financial statements or 24-month
+headcount history. Domternal may ask for a short confirmation if it has
+concrete grounds to suspect unlicensed production use.
+[Installation and licensing](https://domternal.dev/v1/pro/licensing/) explains
+eligibility and how to set up the packages in the browser and on a server.
+See [SUPPORT.md](./SUPPORT.md)
 for help and defect reporting, [CONTRIBUTING.md](./CONTRIBUTING.md) before
 proposing a change, and [SECURITY.md](./SECURITY.md) for private vulnerability
 reporting.
+
+For paid help connecting the reference servers to your authentication and
+storage, [discuss an integration](https://domternal.dev/services/?need=integration#enquiry).

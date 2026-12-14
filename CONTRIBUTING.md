@@ -50,8 +50,9 @@ Run the dependency-free checks before submitting:
 
 ```bash
 node --test tests/*.test.mjs
-docker compose --file docker-compose.yml config --quiet
+docker compose --env-file .env.example --file docker-compose.yml config --quiet
 docker compose \
+  --env-file .env.example \
   --file docker-compose.yml \
   --file tests/docker-compose.e2e.yml \
   config --quiet
